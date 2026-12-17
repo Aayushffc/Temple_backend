@@ -14,7 +14,7 @@ export const swaggerSpec = {
     version: '0.1.0',
     description: 'MVP backend for the Temple app.',
   },
-  servers: [{ url: 'http://localhost:8000', description: 'Local' }],
+  servers: [{ url: '/', description: 'Current host' }],
   tags: [
     { name: 'System', description: 'Service status endpoints' },
     { name: 'Admin Auth', description: 'Admin authentication and profile' },
