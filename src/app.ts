@@ -6,9 +6,14 @@ import { swaggerSpec } from './config/swagger.config.js';
 import globalErrorHandler from './middlewares/globalErrorHandler.js';
 import mainRouter from './routes/index.routes.js';
 
+const allowedOrigins = (process.env.CORS_ORIGINS ?? 'http://localhost:3000,http://127.0.0.1:3000')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 const app = express();
 
-app.use(cors());
+app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

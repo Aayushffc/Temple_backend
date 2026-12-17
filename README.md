@@ -32,7 +32,8 @@ Server runs at `http://localhost:8000`. Swagger UI: `http://localhost:8000/api-d
 | DELETE | `/api/admins/:id` | SUPER_ADMIN | Delete admin (not self) |
 | PATCH | `/api/admins/:id/role` | SUPER_ADMIN | Assign admin role |
 | PATCH | `/api/admins/:id/status` | SUPER_ADMIN | Activate/deactivate admin |
-| PATCH | `/api/admins/:id/permissions` | SUPER_ADMIN | Replace admin permissions |
+| PATCH | `/api/admins/:id/permissions` | SUPER_ADMIN | Replace admin permissions (validated against seeded list) |
+| GET | `/api/admin/permissions` | Bearer | List available permissions |
 | POST | `/api/temples` | SUPER_ADMIN | Create temple |
 | GET | `/api/temples` | Bearer | List temples (SUPER_ADMIN: all; others: assigned) |
 | GET | `/api/temples/:id` | Bearer | View temple details (global for SUPER_ADMIN) |

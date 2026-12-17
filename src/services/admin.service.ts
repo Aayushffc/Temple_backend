@@ -29,6 +29,28 @@ type UpdateAdminInput = {
   email?: string;
 };
 
+const assertPermissionsExist = async (permissions: string[]) => {
+  const unique = [...new Set(permissions)];
+
+  if (unique.length === 0) {
+    return unique;
+  }
+
+  const found = await prisma.permission.findMany({
+    where: { name: { in: unique } },
+    select: { name: true },
+  });
+
+  const foundNames = new Set(found.map((permission) => permission.name));
+  const missing = unique.filter((name) => !foundNames.has(name));
+
+  if (missing.length > 0) {
+    throw new AppError(`Unknown permission(s): ${missing.join(', ')}`, 400);
+  }
+
+  return unique;
+};
+
 export class AdminService {
   static list() {
     return prisma.admin.findMany({
@@ -52,6 +74,7 @@ export class AdminService {
 
   static async create(data: CreateAdminInput) {
     const passwordHash = await hashPassword(data.password);
+    const permissions = await assertPermissionsExist(data.permissions ?? []);
 
     return prisma.admin.create({
       data: {
@@ -59,7 +82,7 @@ export class AdminService {
         email: data.email.trim().toLowerCase(),
         passwordHash,
         role: data.role ?? 'ADMIN',
-        permissions: [...new Set(data.permissions ?? [])],
+        permissions,
       },
       select: publicAdminSelect,
     });
@@ -119,10 +142,11 @@ export class AdminService {
 
   static async setPermissions(id: string, permissions: string[]) {
     await AdminService.getById(id);
+    const validPermissions = await assertPermissionsExist(permissions);
 
     return prisma.admin.update({
       where: { id },
-      data: { permissions: [...new Set(permissions)] },
+      data: { permissions: validPermissions },
       select: publicAdminSelect,
     });
   }

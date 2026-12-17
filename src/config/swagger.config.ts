@@ -193,6 +193,26 @@ export const swaggerSpec = {
         },
       },
     },
+    '/api/admin/permissions': {
+      get: {
+        tags: ['Admin Management'],
+        summary: 'List available permissions',
+        description:
+          'Returns the permissions seeded in the database. Use these names when assigning permissions to an admin.',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          '200': {
+            description: 'Permissions fetched',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/PermissionListResponse' },
+              },
+            },
+          },
+          '401': errorResponse,
+        },
+      },
+    },
     '/api/admins': {
       post: {
         tags: ['Admin Management'],
@@ -702,8 +722,25 @@ export const swaggerSpec = {
           permissions: {
             type: 'array',
             items: { type: 'string' },
-            example: ['poojas:manage', 'bookings:manage'],
+            example: ['temples:manage', 'poojas:manage'],
           },
+        },
+      },
+      Permission: {
+        type: 'object',
+        properties: {
+          id: { type: 'string', format: 'uuid' },
+          name: { type: 'string', example: 'temples:manage' },
+          description: { type: 'string', example: 'Manage temples and temple admin assignments' },
+          createdAt: { type: 'string', format: 'date-time' },
+        },
+      },
+      PermissionListResponse: {
+        type: 'object',
+        properties: {
+          status: { type: 'string', example: 'success' },
+          message: { type: 'string', example: 'Permissions fetched' },
+          data: { type: 'array', items: { $ref: '#/components/schemas/Permission' } },
         },
       },
       Temple: {
