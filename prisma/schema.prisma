@@ -24,6 +24,35 @@ model Admin {
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
   refreshTokens RefreshToken[]
+  temples       TempleAdmin[]
+}
+
+model Temple {
+  id          String        @id @default(uuid())
+  name        String
+  description String?
+  address     String?
+  city        String?
+  state       String?
+  pincode     String?
+  phone       String?
+  email       String?
+  isActive    Boolean       @default(true)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  admins      TempleAdmin[]
+}
+
+model TempleAdmin {
+  id        String   @id @default(uuid())
+  templeId  String
+  temple    Temple   @relation(fields: [templeId], references: [id], onDelete: Cascade)
+  adminId   String
+  admin     Admin    @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([templeId, adminId])
+  @@index([adminId])
 }
 
 model RefreshToken {

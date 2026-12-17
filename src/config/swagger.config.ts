@@ -19,6 +19,7 @@ export const swaggerSpec = {
     { name: 'System', description: 'Service status endpoints' },
     { name: 'Admin Auth', description: 'Admin authentication and profile' },
     { name: 'Admin Management', description: 'Super admin management of admin accounts' },
+    { name: 'Temple Management', description: 'Temple CRUD, status and admin assignments' },
   ],
   paths: {
     '/': {
@@ -398,6 +399,175 @@ export const swaggerSpec = {
         },
       },
     },
+    '/api/temples': {
+      post: {
+        tags: ['Temple Management'],
+        summary: 'Create temple',
+        description: 'SUPER_ADMIN only.',
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: { $ref: '#/components/schemas/CreateTempleRequest' },
+            },
+          },
+        },
+        responses: {
+          '201': {
+            description: 'Temple created',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/TempleResponse' } } },
+          },
+          '400': errorResponse,
+          '401': errorResponse,
+          '403': errorResponse,
+        },
+      },
+      get: {
+        tags: ['Temple Management'],
+        summary: 'List temples',
+        description: 'SUPER_ADMIN sees all temples. Other admins see only temples assigned to them.',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          '200': {
+            description: 'Temples fetched',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/TempleListResponse' } } },
+          },
+          '401': errorResponse,
+        },
+      },
+    },
+    '/api/temples/{id}': {
+      get: {
+        tags: ['Temple Management'],
+        summary: 'View temple details',
+        description: 'SUPER_ADMIN has global access. Other admins must be assigned to the temple.',
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: {
+          '200': {
+            description: 'Temple fetched',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/TempleResponse' } } },
+          },
+          '401': errorResponse,
+          '403': errorResponse,
+          '404': errorResponse,
+        },
+      },
+      put: {
+        tags: ['Temple Management'],
+        summary: 'Update temple',
+        description: 'SUPER_ADMIN or an admin assigned to the temple.',
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: { $ref: '#/components/schemas/UpdateTempleRequest' },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Temple updated',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/TempleResponse' } } },
+          },
+          '400': errorResponse,
+          '401': errorResponse,
+          '403': errorResponse,
+          '404': errorResponse,
+        },
+      },
+      delete: {
+        tags: ['Temple Management'],
+        summary: 'Delete temple',
+        description: 'SUPER_ADMIN only.',
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: {
+          '200': { description: 'Temple deleted' },
+          '401': errorResponse,
+          '403': errorResponse,
+          '404': errorResponse,
+        },
+      },
+    },
+    '/api/temples/{id}/status': {
+      patch: {
+        tags: ['Temple Management'],
+        summary: 'Manage temple status',
+        description: 'Activate or deactivate a temple. SUPER_ADMIN only.',
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: { $ref: '#/components/schemas/StatusRequest' },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Temple status updated',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/TempleResponse' } } },
+          },
+          '400': errorResponse,
+          '401': errorResponse,
+          '403': errorResponse,
+          '404': errorResponse,
+        },
+      },
+    },
+    '/api/temples/{id}/admins': {
+      post: {
+        tags: ['Temple Management'],
+        summary: 'Assign admin to temple',
+        description: 'SUPER_ADMIN only. Idempotent if already assigned.',
+        security: [{ bearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: { $ref: '#/components/schemas/AssignAdminRequest' },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Admin assigned to temple',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/TempleResponse' } } },
+          },
+          '400': errorResponse,
+          '401': errorResponse,
+          '403': errorResponse,
+          '404': errorResponse,
+        },
+      },
+    },
+    '/api/temples/{id}/admins/{adminId}': {
+      delete: {
+        tags: ['Temple Management'],
+        summary: 'Remove admin from temple',
+        description: 'SUPER_ADMIN only.',
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: 'id', in: 'path', required: true, schema: { type: 'string' } },
+          { name: 'adminId', in: 'path', required: true, schema: { type: 'string' } },
+        ],
+        responses: {
+          '200': {
+            description: 'Admin removed from temple',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/TempleResponse' } } },
+          },
+          '401': errorResponse,
+          '403': errorResponse,
+          '404': errorResponse,
+        },
+      },
+    },
   },
   components: {
     securitySchemes: {
@@ -534,6 +704,85 @@ export const swaggerSpec = {
             items: { type: 'string' },
             example: ['poojas:manage', 'bookings:manage'],
           },
+        },
+      },
+      Temple: {
+        type: 'object',
+        properties: {
+          id: { type: 'string', format: 'uuid' },
+          name: { type: 'string', example: 'Sri Temple' },
+          description: { type: 'string', nullable: true },
+          address: { type: 'string', nullable: true },
+          city: { type: 'string', nullable: true },
+          state: { type: 'string', nullable: true },
+          pincode: { type: 'string', nullable: true },
+          phone: { type: 'string', nullable: true },
+          email: { type: 'string', nullable: true },
+          isActive: { type: 'boolean' },
+          createdAt: { type: 'string', format: 'date-time' },
+          updatedAt: { type: 'string', format: 'date-time' },
+          admins: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                id: { type: 'string', format: 'uuid' },
+                createdAt: { type: 'string', format: 'date-time' },
+                admin: { $ref: '#/components/schemas/Admin' },
+              },
+            },
+          },
+        },
+      },
+      TempleResponse: {
+        type: 'object',
+        properties: {
+          status: { type: 'string', example: 'success' },
+          message: { type: 'string' },
+          data: { $ref: '#/components/schemas/Temple' },
+        },
+      },
+      TempleListResponse: {
+        type: 'object',
+        properties: {
+          status: { type: 'string', example: 'success' },
+          message: { type: 'string' },
+          data: { type: 'array', items: { $ref: '#/components/schemas/Temple' } },
+        },
+      },
+      CreateTempleRequest: {
+        type: 'object',
+        required: ['name'],
+        properties: {
+          name: { type: 'string', example: 'Sri Temple' },
+          description: { type: 'string' },
+          address: { type: 'string' },
+          city: { type: 'string' },
+          state: { type: 'string' },
+          pincode: { type: 'string' },
+          phone: { type: 'string' },
+          email: { type: 'string', format: 'email' },
+          isActive: { type: 'boolean', default: true },
+        },
+      },
+      UpdateTempleRequest: {
+        type: 'object',
+        properties: {
+          name: { type: 'string' },
+          description: { type: 'string' },
+          address: { type: 'string' },
+          city: { type: 'string' },
+          state: { type: 'string' },
+          pincode: { type: 'string' },
+          phone: { type: 'string' },
+          email: { type: 'string', format: 'email' },
+        },
+      },
+      AssignAdminRequest: {
+        type: 'object',
+        required: ['adminId'],
+        properties: {
+          adminId: { type: 'string', format: 'uuid' },
         },
       },
     },
