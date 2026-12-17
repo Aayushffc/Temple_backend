@@ -3,6 +3,8 @@ import express from 'express';
 import swaggerUi from 'swagger-ui-express';
 
 import { swaggerSpec } from './config/swagger.config.js';
+import globalErrorHandler from './middlewares/globalErrorHandler.js';
+import mainRouter from './routes/index.routes.js';
 
 const app = express();
 
@@ -35,5 +37,9 @@ app.use(
     customSiteTitle: 'Temple Backend API Docs',
   }),
 );
+
+app.use('/api', mainRouter);
+
+app.use(globalErrorHandler);
 
 export default app;
