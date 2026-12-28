@@ -1,6 +1,6 @@
 # Temple Backend (MVP)
 
-Minimal Node + Express + TypeScript + Prisma backend for the Temple app.
+Minimal Node + Express + TypeScript + Prisma backend for the Temple app. it is testing it
 
 ## Setup
 
